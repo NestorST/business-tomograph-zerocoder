@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>БизнесТомограф — лаборатория идеи</title>
+  <meta name="description" content="Учебное офлайн-демо: карточка идеи и структура проверки без выдуманных рыночных данных.">
+  <link rel="stylesheet" href="style.css">
+  <script src="logic.js" defer></script>
+  <script src="dossier.js" defer></script>
+  <script src="ui.js" defer></script>
+</head>
+<body>
+<header class="topbar"><div class="brand"><span class="symbol">◉</span> БизнесТомограф</div><span class="tag">Рабочее демо / без ИИ</span></header>
+<main class="shell">
+  <section class="intro">
+    <div class="eyebrow">ИССЛЕДОВАТЕЛЬСКАЯ ЛАБОРАТОРИЯ · ВЕРСИЯ 0.1</div>
+    <h1>Прежде чем вкладывать — <em>проверьте.</em></h1>
+    <p>Опишите бизнес-идею. Мы сохраним ваши исходные сведения и подготовим вопросы для проверки. Не выдаём догадки за рыночные факты.</p>
+  </section>
+  <div class="layout">
+    <section class="panel" aria-labelledby="form-title">
+      <div class="panel-heading"><span class="step">01</span><h2 id="form-title">Исходные данные</h2></div>
+      <form id="idea-form">
+        <label for="title">Рабочее название</label><input id="title" name="title" placeholder="Например, AI-ассистент для продавцов">
+        <label for="description">В чём идея? <span class="req">*</span></label><textarea id="description" name="description" rows="5" required minlength="10" placeholder="Опиши своими словами, что хочешь создать и зачем…"></textarea>
+        <label for="problem">Какую проблему она решает?</label><textarea id="problem" name="problem" rows="2" placeholder="Можно оставить пустым"></textarea>
+        <label for="audience">Кто предполагаемый покупатель?</label><input id="audience" name="audience" placeholder="Аудитория — если уже определена">
+        <label for="solution">Какое решение предлагается?</label><textarea id="solution" name="solution" rows="2"></textarea>
+        <label for="monetization">Предполагаемая монетизация</label><input id="monetization" name="monetization" placeholder="Разовая покупка, подписка или неизвестно">
+        <label for="constraints">Бюджет и ограничения</label><textarea id="constraints" name="constraints" rows="2" placeholder="Можно оставить пустым"></textarea>
+        <button type="submit" class="primary">Сформировать карточку <span aria-hidden="true">↗</span></button>
+        <p class="notice">Карточка и досье хранятся до закрытия или обновления страницы. Чтобы сохранить данные, скачайте файлы.</p>
+      </form>
+    </section>
+    <section class="panel result" aria-labelledby="result-title">
+      <div class="panel-heading"><span class="step">02</span><h2 id="result-title">Результат</h2></div>
+      <div id="empty-result"><div class="placeholder-icon">◎</div><h3>Начнём с фактов</h3><p>Заполни описание слева. Здесь появится карточка идеи и восемь вопросов, которые предстоит проверить.</p></div>
+      <div id="active-result" hidden>
+        <span class="result-badge">СТАТУС: НЕ ИССЛЕДОВАНО</span>
+        <h3 id="idea-title" tabindex="-1"></h3><p id="idea-description"></p>
+        <h4>Карта проверки</h4><ol id="questions"></ol>
+        <div class="buttons"><button type="button" id="json-download" class="secondary">Экспорт JSON</button><button type="button" id="md-download" class="secondary">Экспорт Markdown</button></div>
+        <a class="dossier-jump" href="#dossier-title">Перейти к исследовательскому досье ↓</a>
+        <p class="notice">Это структура исследования, а не результат проверки спроса, конкурентов или экономики.</p>
+      </div>
+    </section>
+  </div>
+  <section id="dossier" class="panel dossier" aria-labelledby="dossier-title" hidden>
+    <h2 id="dossier-title" tabindex="-1">Исследовательское досье</h2>
+    <p><strong>Доказательств недостаточно.</strong> Добавленные вручную сведения имеют статус «не проверено». Ссылки открываются только по вашему нажатию.</p>
+    <div class="layout dossier-grid">
+      <section aria-labelledby="evidence-title">
+        <h3 id="evidence-title">Источники</h3>
+        <form id="evidence-form">
+          <label for="source-url">Ссылка (HTTP или HTTPS)</label>
+          <input id="source-url" name="url" type="url" required placeholder="https://example.com">
+          <label for="source-title">Название источника</label>
+          <input id="source-title" name="title" required>
+          <label for="source-excerpt">Цитата или наблюдение</label>
+          <textarea id="source-excerpt" name="excerpt" rows="3" required></textarea>
+          <label for="source-date">Дата фиксации</label>
+          <input id="source-date" name="captured_at" type="date" required>
+          <button class="primary" type="submit">Добавить источник</button>
+          <p class="form-error" role="alert" id="evidence-error"></p>
+        </form>
+        <ul id="evidence-list" class="records"></ul>
+      </section>
+      <section aria-labelledby="finding-title">
+        <h3 id="finding-title">Утверждения</h3>
+        <form id="finding-form">
+          <label for="finding-dimension">Раздел проверки</label>
+          <select id="finding-dimension" name="dimension" required></select>
+          <label for="finding-kind">Тип утверждения</label>
+          <select id="finding-kind" name="kind">
+            <option value="hypothesis">Гипотеза</option>
+            <option value="source_observation">Наблюдение по источнику</option>
+          </select>
+          <div id="finding-source-field" hidden>
+            <label for="finding-source">Источник наблюдения</label>
+            <select id="finding-source" name="source_id" disabled required></select>
+            <p id="finding-source-hint" class="notice">Сначала добавьте источник в журнал.</p>
+          </div>
+          <label for="finding-text">Текст утверждения</label>
+          <textarea id="finding-text" name="text" rows="3" required></textarea>
+          <button class="primary" type="submit">Добавить утверждение</button>
+          <p class="form-error" role="alert" id="finding-error"></p>
+        </form>
+      </section>
+    </div>
+    <p id="dossier-feedback" class="notice" role="status"></p>
+    <h3>Восемь разделов проверки</h3>
+    <ol id="dossier-dimensions" class="layout records"></ol>
+    <button type="button" id="dossier-download" class="secondary">Скачать досье (JSON)</button>
+  </section>
+  <footer>Методология AI Opportunity Radar · 8 этапов исследования</footer>
+</main>
+</body>
+</html>
